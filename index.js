@@ -105,7 +105,7 @@ app.get("/groups/:id", verifyToken, async (req, res) => {
   }
 });
 
-app.get("/my-groups/:email", async (req, res) => {
+app.get("/my-groups/:email",verifyToken,  async (req, res) => {
   try {
     const groups = await groupCollection
       .find({ userEmail: req.params.email })
@@ -119,7 +119,7 @@ app.get("/my-groups/:email", async (req, res) => {
   }
 });
 
-app.put("/groups/:id", async (req, res) => {
+app.put("/groups/:id", verifyToken,  async (req, res) => {
   try {
     const result = await groupCollection.updateOne(
       { _id: new ObjectId(req.params.id) },
@@ -133,7 +133,7 @@ app.put("/groups/:id", async (req, res) => {
   }
 });
 
-app.delete("/groups/:id", async (req, res) => {
+app.delete("/groups/:id", verifyToken,  async (req, res) => {
   try {
     const result = await groupCollection.deleteOne({
       _id: new ObjectId(req.params.id),
@@ -146,7 +146,7 @@ app.delete("/groups/:id", async (req, res) => {
   }
 });
 
-app.post("/groups/:id/join", async (req, res) => {
+app.post("/groups/:id/join",verifyToken,  async (req, res) => {
   try {
     const { email } = req.body;
     const groupId = req.params.id;
@@ -179,7 +179,7 @@ app.post("/groups/:id/join", async (req, res) => {
   }
 });
 
-app.get("/joined-groups/:email", async (req, res) => {
+app.get("/joined-groups/:email",verifyToken,  async (req, res) => {
   try {
     const groups = await groupCollection
       .find({ members: req.params.email })
