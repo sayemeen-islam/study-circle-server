@@ -66,6 +66,45 @@ const verifyToken = async (req, res, next) => {
   }
 };
 
+// ---------------- Admin Middleware ----------------
+
+const verifyAdmin = async (req, res, next) => {
+
+  const authHeader = req.headers.authorization;
+
+  if (!authHeader) {
+    return res.status(401).send({ msg: "Unauthorized!" });
+  }
+
+  const token = authHeader.split(" ")[1];
+
+  if (!token) {
+    return res.status(401).send({ msg: "Unauthorized!" });
+  }
+
+  const JWKS = createRemoteJWKSet(
+    new URL(`${process.env.CLIENT_URL}/api/auth/jwks`),
+  );
+
+  try {
+    const { payload } = await jwtVerify(token, JWKS);
+
+    // শুধুমাত্র admin রোল থাকলে অনুমতি
+    if (payload.role !== "admin") {
+      return res.status(403).send({
+        msg: "আপনি অ্যাডমিন নন! এই কাজটি করার অনুমতি আপনার নেই।",
+      });
+    }
+
+    req.user = payload;
+    next();
+
+  } catch (error) {
+    return res.status(500).send({ msg: "Server Error!" });
+  }
+};
+
+
 // ---------------- সব রাউটগুলো এখানে থাকবে ----------------
 app.get("/", (req, res) => {
   res.send("Hello World from PH..");
@@ -77,7 +116,7 @@ app.post("/groups", verifyToken, async (req, res) => {
   res.send(result);
 });
 
-app.get("/groups", verifyToken, async (req, res) => {
+app.get("/groups", verifyToken,verifyAdmin, async (req, res) => {
   try {
     const groups = await groupCollection
       .find()
